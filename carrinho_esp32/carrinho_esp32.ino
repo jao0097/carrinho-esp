@@ -30,6 +30,12 @@ const int ENB = 32;  // PWM lado direito   (M3 + M4)
 // ---------- PWM ----------
 const int PWM_FREQ = 1000;  // Hz
 const int PWM_RES  = 8;     // 8 bits -> 0..255
+
+// Limite de PWM para proteger os motores.
+// Fonte de 12 V - ~2 V de queda no L298N = ~10 V nos motores em 100%.
+// Motores amarelos (TT) são de 3-6 V, então limitamos a ~60% (≈ 6 V).
+// Se usar bateria de 7,4 V, pode subir para 255.
+const int PWM_MAX = 150;
 #if ESP_ARDUINO_VERSION_MAJOR < 3
 const int CANAL_A = 0;
 const int CANAL_B = 1;
@@ -43,6 +49,7 @@ WebServer server(80);
 
 // ---------- Controle dos motores ----------
 void escreverPWM(bool ladoA, int valor) {
+  valor = valor * PWM_MAX / 255;   // aplica o limite
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
   ledcWrite(ladoA ? ENA : ENB, valor);
 #else
@@ -107,7 +114,7 @@ const char PAGINA[] PROGMEM = R"rawliteral(
   <span></span><button data-d="B">&#9660;</button><span></span>
 </div>
 <div class="vel">Velocidade: <b id="vv">200</b>
-  <input id="vel" type="range" min="80" max="255" value="200"></div>
+  <input id="vel" type="range" min="120" max="255" value="200"></div>
 <script>
 let atual='S', timer=null;
 const vel=document.getElementById('vel'), vv=document.getElementById('vv'), st=document.getElementById('st');
