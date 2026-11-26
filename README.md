@@ -4,6 +4,10 @@ ESP32 DevKit V1 + ponte H L298N + 4 motores DC. O controle é feito pelo navegad
 
 ![Diagrama de ligação](docs/diagrama.png)
 
+### Montagem na protoboard
+
+![Montagem na protoboard](docs/protoboard.png)
+
 ## Materiais
 
 | Item | Obs. |
@@ -13,7 +17,8 @@ ESP32 DevKit V1 + ponte H L298N + 4 motores DC. O controle é feito pelo navegad
 | 4 motores DC (amarelos "TT", 3–6 V) | |
 | Bateria **7,4 V**: 2× 18650 em série (recomendado) | ou 6 pilhas AA (9 V). **Não use bateria de 9 V quadrada**, porque ela não aguenta a corrente dos motores |
 | Chave liga/desliga | no fio + da bateria |
-| Protoboard + jumpers (macho-macho e macho-fêmea) | |
+| Protoboard (830 furos) | |
+| Jumpers: ~4 macho-macho e ~6 macho-fêmea | macho-fêmea para os pinos do L298N |
 
 ## Ligações
 
@@ -46,12 +51,18 @@ No ESP32 esses 6 pinos ficam um ao lado do outro (D32, D33, D25, D26, D27, D14),
 - **Jumper 5V (perto dos bornes azuis): MANTER**, porque é ele que gera os 5 V que alimentam o ESP32. Só vale para bateria de até 12 V.
 - **Jumpers ENA e ENB: RETIRAR**, para que os pinos D14/D32 controlem a velocidade. Os fios vão no pino de baixo/de dentro, que fica mais perto do chip. Se o motor não girar, troque o fio para o outro pino do par.
 
-## Dicas para a protoboard
-- O ESP32 DevKit V1 é largo: numa protoboard comum ele ocupa quase toda a largura e sobra só 1 furo de um dos lados. Saídas:
-  1. usar **duas protoboards lado a lado**, com o ESP32 encaixado no meio delas; **ou**
-  2. ligar **jumpers macho-fêmea direto nos pinos** do ESP32 e usar a protoboard só para distribuir GND/5V.
-- Use uma trilha lateral da protoboard como **barramento de GND**, juntando o GND da bateria, do L298N e do ESP32.
-- Os fios da bateria e dos motores devem ir **direto nos bornes do L298N** e não passar pela protoboard, que não aguenta muita corrente.
+## Montagem na protoboard (passo a passo)
+1. **Encaixe o ESP32 atravessando o vão do meio**: os pinos do lado do **VIN** (VIN, GND, D13, D12, D14, D27…) ficam na **fileira b** e os do outro lado na **fileira j**.
+   - O ESP32 DevKit V1 é largo e cobre quase toda a protoboard. Do lado do VIN sobra só **1 furo por pino (fileira a)**, e é ali que entram os jumpers. Por sorte, **todos os pinos que usamos ficam desse lado**.
+   - Se a sua protoboard deixar o furo livre do outro lado, gire o ESP32 180° de modo que o lado do VIN fique no lado que tem o furo livre.
+2. **Barramento de cima** (as duas linhas da borda):
+   - `+` = **5 V**: jumper do borne **5V do L298N** até o `+`.
+   - `−` = **GND**: jumper do borne **GND do L298N** até o `−`.
+3. **VIN do ESP32 → `+`** e **GND do ESP32 → `−`**. Os jumpers saem da fileira a, na mesma coluna do pino.
+4. **Sinais**: um jumper **macho-fêmea** sai da fileira a do ESP32 (lado macho) e vai até o pino do L298N (lado fêmea):
+   `D14→ENA`, `D27→IN1`, `D26→IN2`, `D25→IN3`, `D33→IN4`, `D32→ENB`.
+5. **Bateria e motores vão direto nos bornes azuis do L298N**, nunca pela protoboard, porque a corrente é alta demais para ela.
+6. No borne **GND do L298N** entram **2 fios**: o `−` da bateria e o jumper que vai para o barramento `−`. Aperte bem o parafuso.
 
 ## Código
 
